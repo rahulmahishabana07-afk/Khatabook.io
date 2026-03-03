@@ -1,0 +1,1589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Expense Manager</title>
+<style>
+:root{
+  --bg:#0f172a;
+  --card:#1e293b;
+  --soft:#334155;
+  --blue:#3b82f6;
+  --green:#22c55e;
+  --red:#ef4444;
+  --text:#e5e7eb;
+  --nav:#020617;
+}
+body{
+  margin:0;
+  
+  font-family:'Segoe UI',sans-serif;
+  margin:0;
+  background:linear-gradient(135deg,#0f172a,#111827);
+  color:#e5e7eb
+}
+.header{
+  padding:15px;
+  text-align:center;
+  font-size:20px;
+  font-weight:600;
+}
+.dashboard{
+  display:flex;
+  gap:10px;
+  padding:10px;
+}
+.stat{
+  flex:1;
+  min-width:0;
+  background:var(--card);
+  padding:12px;
+  border-radius:14px;
+  text-align:center;
+}
+.section{
+  padding:10px;}
+.card{
+  background:var(--card);
+  border-radius:12px;
+  padding:12px;
+  margin-bottom:10px;
+}
+.account-row{
+  display:flex;
+  gap:8px;
+  margin-bottom:10px;
+  align-items:center;
+}
+.account-row input{
+  background:var(--soft);
+  border:none;
+  border-radius:10px;
+  padding:10px;
+  color:white;
+  font-size:14px;
+  min-width:0;
+}
+.account-row input[type="text"]{flex:2;}
+.account-row input.amount{
+  flex:1;
+  text-align:right;
+}
+/* Delete Button */
+.delete-btn{
+  background:var(--red);
+  border:none;
+  padding:8px 10px;
+  border-radius:8px;
+  cursor:pointer;
+  color:white;
+  font-size:14px;
+}
+.delete-btn:hover{
+  opacity:0.8;
+}
+button.add-btn{
+  width:100%;
+  padding:10px;
+  border:none;
+  border-radius:12px;
+  background:var(--blue);
+  color:white;
+  cursor:pointer;
+  margin-top:10px;
+}
+button.add-btn:hover{
+  opacity:0.9;
+}
+*{box-sizing:border-box}
+.app{
+  max-width:480px;
+  margin:auto;
+  min-height:100vh;
+  display:flex;
+  flex-direction:column
+}
+header{
+  padding:14px 16px;
+  background:#020617;
+  position:sticky;
+  top:0
+}
+h1{
+  font-size:18px;
+  margin:0
+}
+nav{
+  display:flex;
+  gap:6px;
+  position:sticky;
+  bottom:0;
+  background:#020617;
+  padding:8px
+}
+nav button{
+  flex:1;
+  border:0;
+  border-radius:10px;
+  padding:10px;
+  color:#e5e7eb;
+  background:#1f2933
+}
+nav button.active{
+  background:#2563eb
+}
+section{
+  display:none;
+  padding:12px
+}
+section.active{
+  display:block
+}
+label{
+  font-size:12px;
+  opacity:.85
+}
+input,select,textarea{
+  width:100%;
+  padding:10px;
+  border-radius:10px;
+  border:1px solid #334155;
+  background:#020617;
+  color:#e5e7eb;
+  margin:6px 0 10px
+}
+textarea{
+  min-height:60px
+}
+.row{
+  display:flex;
+  gap:8px
+}
+.row>*{
+  flex:1
+}
+.btn{
+  background:#2563eb;
+  border:0;
+  border-radius:10px;
+  padding:12px;
+  color:white;
+  font-weight:600
+}
+.btn.secondary{
+  background:#334155
+}
+.list{
+  font-size:13px
+}
+.item{
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
+  border-bottom:1px dashed #334155;
+  padding:6px 0
+}
+.green{
+  color:#22c55e
+}
+.red{
+  color:#ef4444
+}
+.small{
+  font-size:12px;
+  opacity:.8
+}
+.item span button{
+  margin-left:4px;
+  padding:2px 6px;
+  font-size:12px;
+  border-radius:6px;
+  border:none;
+  cursor:pointer
+}
+.item span button:hover{
+  opacity:.8
+}
+.khata-link{
+  margin:12px 12px 18px;
+  text-align:center;
+}
+.khata-link a{
+  display:block;
+  padding:12px;
+  border-radius:12px;
+  background:linear-gradient(135deg,#1f2933,#020617);
+  color:#e5e7eb;
+  text-decoration:none;
+  font-weight:700;
+  letter-spacing:.4px;
+  border:1px solid #334155;
+}
+.khata-link a:hover{
+  filter:brightness(1.1);
+}
+  /* THEME VARIABLES */
+body.light{
+  --bg:#f8fafc;
+  --card:#ffffff;
+  --text:#020617;
+  --nav:#e5e7eb;
+}
+/* EXISTING COLORS OVERRIDE */
+body{background:var(--bg);color:var(--text)}
+header, nav, .card, input, select, textarea{background:var(--card);color:var(--text)}
+.headers{
+  padding:12px;
+  text-align:center;
+  font-size:1.2rem;
+  font-weight:700;
+  position:sticky;
+  top:0;
+  z-index:10;
+}
+.dashboards{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:10px;
+  padding:10px;
+}
+.cards{
+  border-radius:10px;
+  padding:12px;
+  text-align:center;
+  box-shadow:0 2px 6px rgba(0,0,0,.3);
+}
+.stat b{
+  display:block;
+  margin-top:6px;
+  font-size:1.1rem;
+}
+#netWorth {
+  display: block;
+  margin-top: 6px;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+/* Color helpers (default) */
+#totalBank { color: #228B22; }    /* blue */
+#totalFixed { color: #228B22; }   /* purple */
+#totalshort { color: #ef4444; }   /* red (liability) */
+#totalLoan { color: #ef4444; }    /* red (liability) */
+/* Net box highlight */
+.net-box{
+  margin: 10px;
+  background: linear-gradient(135deg, #8293be, #020617);
+  text-align: center;
+  font-size: 1.1rem;
+  border: 1px solid #1f2937;
+}
+  /* ==========================
+   ⭐ MONTHLY DASHBOARD THEME FIX
+==========================*/
+.monthly-dashboard{
+  background:var(--card);
+  border:1px solid #334155;
+}
+.dash-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  font-weight:700;
+  margin-bottom:12px;
+  font-size:15px;
+  opacity:.9;
+}
+.dash-grid{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:10px;
+}
+.dash-box{
+  padding:14px;
+  border-radius:14px;
+  background:var(--bg);
+  border:1px solid #334155;
+  transition:.2s;
+}
+.dash-box:hover{
+  transform:translateY(-2px);
+}
+.dash-title{
+  font-size:12px;
+  opacity:.7;
+  margin-bottom:6px;
+}
+.dash-value{
+  font-size:20px;
+  font-weight:700;
+}
+/* Accent Colors */
+.income{
+  border-left:4px solid #22c55e;
+}
+.expense{
+  border-left:4px solid #ef4444;
+}
+.saving{
+  border-left:4px solid #3b82f6;
+}
+.txn{
+  border-left:4px solid #a855f7;
+}
+</style>
+</head>
+<body>
+<div class="app">
+<header style="display:flex;justify-content:space-between;align-items:center">
+  <h1>Expense Manager</h1>
+  <button class="btn secondary" onclick="toggleTheme()">🌙</button>
+</header>
+
+<!-- Add Transaction -->
+<section id="add" class="active">
+  <div class="card">
+    <label>Date</label><input type="date" id="date"/>
+    <label>Type</label>
+    <select id="type" onchange="onTypeChange()">
+      <option value="debit">Debit (Expense)</option>
+      <option value="credit">Credit (Income)</option>
+      <option value="transfer">Transfer</option>
+    </select>
+    <label>Amount</label><input type="number" id="amount" placeholder="₹ Amount"/>
+    <div class="row">
+      <div><label>From Bank</label><select id="bank"></select></div>
+      <div id="catWrap"><label>Category</label><select id="category"></select></div>
+    </div>
+    <div id="toBankWrap" style="display:none">
+      <label>To Bank</label><select id="toBank"></select>
+    </div>
+    <label>Description</label><textarea id="desc" placeholder="Short note..."></textarea>
+    <button class="btn" id="saveBtn" onclick="saveTx()">Save</button>
+    <button class="btn secondary" id="cancelEditBtn" onclick="cancelEdit()" style="display:none">Cancel Edit</button>
+  </div>
+</section>
+
+<!-- Reports -->
+<section id="reports">
+<!-- ⭐ Monthly Summary Dashboard (PRO UI) -->
+<div class="card monthly-dashboard">
+  <div class="dash-head">
+    <span>📊 Monthly Summary</span>
+    <small id="dashMonthLabel"></small>
+  </div>
+  <div class="dash-grid">
+    <div class="dash-box income">
+      <div class="dash-title">Income</div>
+      <div class="dash-value" id="mIncome">₹0</div>
+    </div>
+    <div class="dash-box expense">
+      <div class="dash-title">Expense</div>
+      <div class="dash-value" id="mExpense">₹0</div>
+    </div>
+    <div class="dash-box saving">
+      <div class="dash-title">Savings</div>
+      <div class="dash-value" id="mSaving">₹0</div>
+    </div>
+    <div class="dash-box txn">
+      <div class="dash-title">Transactions</div>
+      <div class="dash-value" id="mTxn">0</div>
+    </div>
+  </div>
+</div>  <div class="card">
+    <label>Month</label>
+    <input type="month" id="monthFilter" onchange="renderReports()"/>
+   <label>Category</label>
+<select id="categoryFilter" onchange="renderReports()">
+  <option value="ALL">All Categories</option>
+</select>
+    <div class="row">
+      <button class="btn secondary" onclick="setFilter('all')">All</button>
+      <button class="btn secondary" onclick="setFilter('debit')">Expense</button>
+      <button class="btn secondary" onclick="setFilter('credit')">Income</button>
+      <button class="btn secondary" onclick="setFilter('transfer')">Transfer</button>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Transactions</h3>
+    <div id="entries" class="list"></div>
+  </div>
+  <div class="card">
+    <h3>Category-wise Summary</h3>
+    <div id="categoryReport" class="list"></div>
+  </div>
+  <div class="card">
+    <h3>Bank-wise Summary</h3>
+    <div id="bankReport" class="list"></div>
+  </div>
+</section>
+
+<!-- Settings -->
+<section id="settings">
+  <div class="card">
+    <b>Banks</b>
+    <div class="row">
+      <input id="newBank" placeholder="Bank name"/>
+      <input id="openingBal" type="number" placeholder="Opening balance"/>
+    </div>
+    <button class="btn secondary" onclick="addBank()">Add Bank</button>
+    <div id="banksList" class="list"></div>
+  </div>
+  <div class="card">
+  <b>Credit Cards</b>
+  <div class="row">
+    <input id="newCC" placeholder="Credit Card name (e.g. HDFC CC)"/>
+    <input id="ccDue" type="number" placeholder="Due amount"/>
+    <input id="ccLimit" type="number" placeholder="Credit limit"/>
+  </div>
+  <button class="btn secondary" onclick="addCreditCard()">Add Credit Card</button>
+  <div id="ccList" class="list"></div>
+</div>
+  <div class="card">
+    <b>Categories</b>
+    <input id="newCat" placeholder="New Category">
+<select id="catType">
+  <option value="debit">Debit Category</option>
+  <option value="credit">Credit Category</option>
+</select>
+<button class="btn secondary" onclick="addCategory()">Add Category</button><div id="catsList" class="list"></div>
+  </div>
+</section>
+  <!-- Export / Import / Backup -->
+<section id="export">
+  <div class="card">
+    <b>Exprot/Import</b>
+    <button class="btn" onclick="downloadExcel()">📥 Export Excel</button>
+    <input type="file" id="importFile" accept=".xlsx" style="display:none" onchange="importExcel(event)" />
+    <button class="btn secondary" onclick="showImportFormat()">📥 Import Excel</button>
+     <br/><br/>
+  </div>
+</section>
+  <!-- Finance Dashboard -->
+  <section id="Finance">
+<div class="headers">💰 My Finance Dashboard</div>
+<div class="dashboards">
+  <div class="stat cards">Bank Balance<b id="totalBank">₹ 0</b>
+  </div>
+  <div class="stat cards">Total Assets<b id="totalFixed">₹ 0</b>
+  </div>
+  <div class="stat cards">Credit Card Due<b id="totalshort">₹ 0</b>
+  </div>
+  <div class="stat cards"> Total Loan<b id="totalLoan">₹ 0</b>
+  </div>
+</div>
+<div class="net-box cards">Net Worth<b id="netWorth">₹ 0</b>
+</div>
+<!-- Bank -->
+<div class="section">
+  <div class="card">
+    <h3>🏦 Bank Accounts</h3>
+    <div id="bankList"></div>
+    <button class="add-btn" onclick="addBanks()">+ Add Bank</button>
+  </div>
+</div>
+<!-- Fixed Assets -->
+<div class="section">
+  <div class="card">
+    <h3>🏠 Fixed Assets</h3>
+    <div id="fixedList"></div>
+    <button class="add-btn" onclick="addFixed()">+ Add Asset</button>
+  </div>
+</div>
+<!-- Credit Card -->
+<div class="section">
+  <div class="card">
+    <h3>💳 Credit Card</h3>
+    <div id="shortList"></div>
+    <button class="add-btn" onclick="addshort()">+ Add Asset</button>
+  </div>
+</div>
+<!-- Loan -->
+<div class="section">
+  <div class="card">
+    <h3>📉 Loan Accounts</h3>
+    <div id="loanList"></div>
+    <button class="add-btn" onclick="addLoan()">+ Add Loan</button>
+  </div>
+</div>
+</section>
+
+<div class="khata-link">
+  <a href="https://rmmsocialscience.blogspot.com/" target="_blank" rel="noopener">📒 Khata Book</a>
+</div>
+  
+<!-- Navigation -->
+<nav>
+  <button class="active" onclick="show('add',this)">➕ Add</button>
+  <button onclick="show('reports',this)">📊 Reports</button>
+  <button onclick="show('settings',this)">⚙️ Settings</button>
+  <button onclick="show('export',this)">📤 Export</button>
+  <button onclick="show('Finance',this)">💰 My Finance Dashboard</button>
+</nav>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+<script>
+// Database
+const db = {
+  entries: JSON.parse(localStorage.getItem('entries')||'[]'),
+  banks: JSON.parse(localStorage.getItem('banks')||'[{"name":"Cash","balance":0},{"name":"SBI","balance":0}]'),
+  cats: JSON.parse(localStorage.getItem('cats')||'null') || {
+    debit:["Foods","Transport"],
+    credit:["Salary"]
+  },
+  creditCards: JSON.parse(localStorage.getItem('creditCards')||'[{"name":"Credit Card","due":0,"limit":0}]')
+};
+let editingId = null;
+let txFilter = 'all';
+// Convert old array categories to new format
+if(Array.isArray(db.cats)){
+  db.cats = {
+    debit: [...db.cats],
+    credit: []
+  };
+  save();
+}
+
+function toggleTheme(){
+  document.body.classList.toggle('light');
+  localStorage.setItem(
+    'theme',
+    document.body.classList.contains('light') ? 'light' : 'dark'
+  );
+}
+if(localStorage.getItem('theme') === 'light'){
+  document.body.classList.add('light');
+}
+// Save to localStorage
+function save(){
+  localStorage.setItem('entries', JSON.stringify(db.entries));
+  localStorage.setItem('banks', JSON.stringify(db.banks));
+  localStorage.setItem('cats', JSON.stringify(db.cats));
+  localStorage.setItem('creditCards', JSON.stringify(db.creditCards)); // ✅ NEW
+}
+
+// Add/edit/delete credit card 
+function addCreditCard(){
+  const name = newCC.value.trim();
+  const limit = +ccLimit.value || 0;
+  const due = +ccDue.value || 0;   // ✅ due read karo
+  if(!name) return alert("Card name required");
+  db.creditCards.push({
+    name,
+    limit,
+    due          // ✅ actual due save hoga
+  });
+  newCC.value="";
+  ccLimit.value="";
+  ccDue.value="";
+  save();
+  renderSettings();
+  renderSelects();
+  syncCreditCardsToshort();
+}
+function editCreditCard(idx){
+  const c = db.creditCards[idx];
+  if(!c) return;
+  const newName = prompt("Edit Credit Card Name:", c.name);
+  if(!newName) return;
+ const newDue = prompt("Edit Due Amount:", c.due || 0);
+if(newDue === null || isNaN(newDue)) return alert("Due must be a number");
+c.due = +newDue;
+  const newLimit = prompt("Edit Credit Limit:", c.limit);
+  if(newLimit === null || isNaN(newLimit)) return alert("Limit must be a number");
+  // Update existing entries referencing this card
+  const oldName = c.name;
+  db.entries.forEach(e=>{
+    if(e.bank === oldName) e.bank = newName.trim();
+  });
+  c.name = newName.trim();
+  c.limit = +newLimit;
+  save();
+  renderSettings();
+  renderSelects();
+  syncCreditCardsToshort();
+}
+function deleteCreditCard(idx){
+  const c = db.creditCards[idx];
+  if(!c) return;
+  const used = db.entries.some(e=>e.bank === c.name);
+  if(used) return alert("This credit card is used in transactions. Delete transactions first.");
+  if(!confirm("Delete this credit card?")) return;
+  db.creditCards.splice(idx,1);
+  save();
+  renderSettings();
+  renderSelects();
+  syncCreditCardsToshort();
+}
+
+// Add / Edit / Delete Bank & Category
+function addBank(){
+  const name=newBank.value.trim(); const bal=+openingBal.value||0;
+  if(!name) return;
+  db.banks.push({name, balance: bal});
+  newBank.value=''; openingBal.value='';
+  save(); renderSettings(); renderSelects();
+}
+function editBank(idx){
+  const b=db.banks[idx];
+  const newName=prompt("Edit Bank Name:",b.name); if(!newName) return;
+  const newBal=prompt("Edit Bank Balance:",b.balance); if(isNaN(newBal)) return alert("Balance must be a number");
+  b.name=newName.trim(); b.balance=+newBal;
+  save(); renderSettings(); renderSelects();
+}
+function deleteBank(idx){
+  if(!confirm("Delete this bank?")) return;
+  const bankName=db.banks[idx].name;
+  const used=db.entries.some(e=>e.bank===bankName||e.toBank===bankName);
+  if(used) return alert("Cannot delete bank used in transactions");
+  db.banks.splice(idx,1);
+  save(); renderSettings(); renderSelects();
+}
+function addCategory(){
+
+  const name = newCat.value.trim();
+  const type = document.getElementById("catType").value;
+
+  if(!name) return;
+
+  if(type === "credit"){
+    db.cats.credit.push(name);
+  }else{
+    db.cats.debit.push(name);
+  }
+
+  newCat.value = "";
+
+  save();
+  renderSettings();
+  renderSelects();
+}
+function editCategory(type, idx){
+
+  const oldName = db.cats[type][idx];
+
+  const newName = prompt("Edit Category:", oldName);
+
+  if(!newName || newName.trim()=="") return;
+
+  db.cats[type][idx] = newName.trim();
+
+  // update existing entries
+  db.entries.forEach(e=>{
+    if(e.cat === oldName){
+      e.cat = newName.trim();
+    }
+  });
+
+  save();
+  renderSettings();
+  renderSelects();
+}
+function deleteCategory(type, idx){
+
+  const name = db.cats[type][idx];
+
+  const used = db.entries.some(e=>e.cat === name);
+
+  if(used){
+    alert("Category used in transactions. Cannot delete.");
+    return;
+  }
+
+  if(!confirm("Delete category?")) return;
+
+  db.cats[type].splice(idx,1);
+
+  save();
+
+  renderSettings();
+  renderSelects();
+}
+
+// Navigation
+function show(id,btn){
+  document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderAll();
+}
+
+// Type change
+function onTypeChange(){
+  catWrap.style.display = type.value==='transfer'?'none':'block';
+  toBankWrap.style.display = type.value==='transfer'?'block':'none';
+renderCategorySelect();
+  renderCategory();
+  // To bank select me CC bhi dikhe
+  if(type.value==='transfer'){
+    const allAccounts = [
+      ...db.banks.map(b=>({type:'bank', name:b.name})),
+      ...db.creditCards.map(c=>({type:'cc', name:c.name}))
+    ];
+    toBank.innerHTML = allAccounts.map(a=>`<option value="${a.name}">${a.name}</option>`).join('');
+  } else {
+    toBank.innerHTML = db.banks.map(b=>`<option>${b.name}</option>`).join('');
+  }
+}
+  function renderCategory(){
+  const selectedType = document.querySelector("#type").value;
+  const catSelect = document.querySelector("#category");
+  if(selectedType === "credit"){
+    catSelect.innerHTML = db.cats.credit
+      .map(c => `<option value="${c}">${c}</option>`)
+      .join('');
+  }
+  else if(selectedType === "debit"){
+    catSelect.innerHTML = db.cats.debit
+      .map(c => `<option value="${c}">${c}</option>`)
+      .join('');
+  }
+  else{
+    catSelect.innerHTML = "";
+  }
+}
+// Render selects
+function renderSelects(){
+  const allAccounts = [
+    ...db.banks.map(b => ({ type:'bank', name:b.name })),
+    ...db.creditCards.map(c => ({ type:'cc', name:c.name }))
+  ];
+  // 🔹 FROM dropdown (bank + CC)
+  bank.innerHTML = allAccounts.map(a =>
+    `<option value="${a.name}">
+      ${a.name}${a.type==='cc' ? ' (Card)' : ''}
+    </option>`
+  ).join('');
+
+  // 🔹 TO dropdown (bank + CC) ✅ FIXED
+  toBank.innerHTML = allAccounts.map(a =>
+    `<option value="${a.name}">
+      ${a.name}${a.type==='cc' ? ' (Card)' : ''}
+    </option>`
+  ).join('');
+
+  // 🔹 CATEGORY LOGIC
+  if(type.value === "credit"){
+    category.innerHTML = db.cats.credit
+      .map(c => `<option value="${c}">${c}</option>`)
+      .join('');
+  }
+  else if(type.value === "debit"){
+    category.innerHTML = db.cats.debit
+      .map(c => `<option value="${c}">${c}</option>`)
+      .join('');
+  }
+  else{
+    // transfer case
+    category.innerHTML = `<option value="">Transfer</option>`;
+  }
+}
+
+// Filter
+function setFilter(f){ txFilter=f; renderReports(); }
+
+// Save transaction
+function saveTx(){
+  const e = {
+    id: editingId || Date.now(),
+    date: date.value || new Date().toISOString().slice(0,10),
+    type: type.value,
+    amount: +amount.value,
+    bank: bank.value,
+    toBank: toBank.value || null,
+    cat: category.value || null,
+    desc: desc.value || ''
+  };
+  if(!e.amount) return alert('Amount required');
+  if(e.type==='transfer' && e.bank===e.toBank) return alert('From & To bank cannot be same ❌');
+
+  if(editingId){
+    const idx = db.entries.findIndex(x=>x.id===editingId);
+    const old = db.entries[idx];
+    revertBalance(old);
+    db.entries[idx] = e;
+    editingId = null;
+    saveBtn.innerText = 'Save';
+    cancelEditBtn.style.display='none';
+  } else {
+    db.entries.unshift(e);
+  }
+  applyBalance(e);
+  save();
+  amount.value=''; desc.value='';
+  renderAll();
+  alert('Saved ✅');
+}
+
+function revertBalance(e){
+  const cc = db.creditCards.find(c=>c.name === e.bank);
+  if(cc){
+    if(e.type === 'debit') cc.due -= e.amount;
+    if(e.type === 'credit') cc.due += e.amount;
+    return;
+  }
+
+  // normal bank logic
+  if(e.type==='transfer'){
+    const f=db.banks.find(b=>b.name===e.bank);
+    const t=db.banks.find(b=>b.name===e.toBank);
+    f.balance += e.amount; 
+    t.balance -= e.amount;
+  } else {
+    const b=db.banks.find(x=>x.name===e.bank);
+    b.balance += (e.type==='credit'? -e.amount : e.amount);
+  }
+}
+function applyBalance(e){
+
+  const fromBank = db.banks.find(b => b.name === e.bank);
+  const toBank   = db.banks.find(b => b.name === e.toBank);
+
+  const fromCC = db.creditCards.find(c => c.name === e.bank);
+  const toCC   = db.creditCards.find(c => c.name === e.toBank);
+
+  // 🔁 TRANSFER
+  if(e.type === 'transfer'){
+
+    // 🏦 Bank → Bank
+    if(fromBank && toBank){
+      fromBank.balance -= e.amount;
+      toBank.balance   += e.amount;
+    }
+
+    // 🏦 Bank → 💳 Credit Card (Bill Payment)
+    else if(fromBank && toCC){
+      fromBank.balance -= e.amount;
+      toCC.due -= e.amount;   // CC due kam hoga ✅
+    }
+
+// 💳 Credit Card → 🏦 Bank
+else if(fromCC && toBank){
+  fromCC.due += e.amount;   // ✅ FIXED
+  toBank.balance += e.amount;
+}
+
+    else{
+      alert("Invalid transfer setup");
+    }
+
+    return;
+  }
+
+  // 💳 CREDIT CARD normal
+  if(fromCC){
+    if(e.type==='debit') fromCC.due += e.amount;
+    if(e.type==='credit') fromCC.due -= e.amount;
+    return;
+  }
+
+  // 🏦 BANK normal
+  if(fromBank){
+    fromBank.balance += (e.type==='credit'? e.amount : -e.amount);
+  }
+}
+
+// Edit / Delete Transaction
+function syncCreditCardsToshort(){
+  const loanListEl = document.getElementById("shortList");
+  if(!loanListEl) return;
+
+  // Clear existing CC loans
+  loanListEl.innerHTML = "";
+
+  db.creditCards.forEach(c=>{
+    loanListEl.appendChild(
+      createRow(c.name, (c.due||0).toLocaleString("en-IN"), "shortAmount")
+    );
+  });
+
+  calculate();
+  saveData();
+} 
+
+function deleteEntryById(id){
+
+  if(!confirm("Delete this transaction?")) return;
+
+  const entry = db.entries.find(e => e.id == id);
+  if(!entry) return;
+
+  // ===== FIND BANK =====
+  const bank = db.banks.find(b => b.name === entry.bank);
+  const card = db.creditCards.find(c => c.name === entry.bank);
+
+  // ===== REVERSE BALANCE =====
+  if(entry.type === "debit"){
+    if(bank) bank.balance += entry.amount;
+    if(card) card.due -= entry.amount;
+  }
+
+  else if(entry.type === "credit"){
+    if(bank) bank.balance -= entry.amount;
+    if(card) card.due += entry.amount;
+  }
+
+  else if(entry.type === "transfer"){
+
+    const toBank = db.banks.find(b => b.name === entry.toBank);
+    const toCard = db.creditCards.find(c => c.name === entry.toBank);
+
+    // reverse source
+    if(bank) bank.balance += entry.amount;
+    if(card) card.due -= entry.amount;
+
+    // reverse destination
+    if(toBank) toBank.balance -= entry.amount;
+    if(toCard) toCard.due += entry.amount;
+  }
+
+  // ===== DELETE ENTRY =====
+  db.entries = db.entries.filter(e => e.id != id);
+
+  save();
+  renderAll(); // 🔥 important (tumhare app me master render hai)
+}
+function renderEntries(){
+
+  entries.innerHTML = db.entries.map(e=>`
+    <div class="item">
+      <span>
+        ${e.date} · ${e.bank}${e.type==='transfer'?' → '+e.toBank:''}<br/>
+        <span class="small">${e.desc||''}</span>
+      </span>
+      <div>
+        <b class="${e.type==='debit'?'red':'green'}">₹ ${e.amount}</b>
+        
+        <button onclick="deleteEntryById(${e.id})">🗑️</button>
+      </div>
+    </div>
+  `).join('');
+
+}
+ 
+// Render Settings
+function renderSettings(){
+  banksList.innerHTML=db.banks.map((b,i)=>`
+    <div class="item">
+      ${b.name} — ₹ ${b.balance}
+      <span>
+        <button onclick="editBank(${i})">✏️</button>
+        <button onclick="deleteBank(${i})">🗑️</button>
+      </span>
+    </div>
+  `).join('');
+catsList.innerHTML = `
+
+<br><b>Debit Categories</b>
+
+` + db.cats.debit.map((c,i)=>`
+  <div class="item">
+    ${c}
+    <span>
+      <button onclick="editCategory('debit',${i})">✏️</button>
+      <button onclick="deleteCategory('debit',${i})">🗑️</button>
+    </span>
+  </div>
+`).join('')
+
++ `
+
+<br><b>Credit Categories</b>
+
+`
+
++ db.cats.credit.map((c,i)=>`
+  <div class="item">
+    ${c}
+    <span>
+      <button onclick="editCategory('credit',${i})">✏️</button>
+      <button onclick="deleteCategory('credit',${i})">🗑️</button>
+    </span>
+  </div>
+`).join('');
+ccList.innerHTML = `
+<div style="display:grid; grid-template-columns:2fr 1fr 1fr 1fr 80px; 
+            font-weight:bold; padding:8px; align-items:center;">
+  <div style="text-align:left;">Credit Name</div>
+  <div style="text-align:right;">Due</div>
+  <div style="text-align:right;">Limit</div>
+  <div style="text-align:right;">Utilise</div>
+  <div style="text-align:center;">Action</div>
+</div>
+` + db.creditCards.map((c,i)=>{  
+
+  const util = c.limit > 0 
+      ? ((c.due || 0) / c.limit * 100).toFixed(1) 
+      : 0;  
+
+  const utilColor = util > 30 ? '#ef4444' : '#22c55e'; // red if >30%, green otherwise
+
+  return `  
+  <div style="display:grid; grid-template-columns:2fr 1fr 1fr 1fr 80px; 
+              padding:8px; align-items:center; 
+              border-bottom:1px solid #334155;">
+    <div style="text-align:left;">${c.name}</div>
+    <div style="text-align:right;">₹${c.due || 0}</div>
+    <div style="text-align:right;">₹${c.limit || 0}</div>
+    <div style="text-align:right; font-weight:600; color:${utilColor};">
+      ${util}%
+    </div>
+    <div style="text-align:center;">
+      <button onclick="editCreditCard(${i})">✏️</button>
+      <button onclick="deleteCreditCard(${i})">🗑️</button>
+    </div>
+  </div>
+  `;
+}).join('');
+}
+// excel import
+function importExcel(evt){
+  const file = evt.target.files[0];
+  if(!file) return;
+
+  const reader = new FileReader();
+  reader.onload = e => {
+    const data = new Uint8Array(e.target.result);
+    const wb = XLSX.read(data, { type: "array" });
+    const sheet = wb.Sheets[wb.SheetNames[0]];
+    const rows = XLSX.utils.sheet_to_json(sheet);
+
+    let added = 0;
+
+    rows.forEach(r=>{
+      if(!r.Amount || !r.Bank) return;
+
+      const type = (r.Type || "DEBIT").toLowerCase();
+
+      const tx = {
+        id: Date.now() + Math.random(),
+        date: r.Date || new Date().toISOString().slice(0,10),
+        type: type,
+        amount: Number(r.Amount),
+        bank: r.Bank,
+        toBank: r["To Bank"] || null,
+        cat: r.Category || "General",
+        desc: r.Description || ""
+      };
+
+      // ❌ Invalid transfer
+      if(type === "transfer" && tx.bank === tx.toBank) return;
+
+      // Auto add bank
+      if(!db.banks.find(b=>b.name===tx.bank)){
+        db.banks.push({ name: tx.bank, balance: 0 });
+      }
+      if(tx.toBank && !db.banks.find(b=>b.name===tx.toBank)){
+        db.banks.push({ name: tx.toBank, balance: 0 });
+      }
+
+      // Auto add category
+      if(tx.cat && !db.cats.includes(tx.cat)){
+        db.cats.push(tx.cat);
+      }
+
+      applyBalance(tx);
+      db.entries.unshift(tx);
+      added++;
+    });
+
+    save();
+    renderAll();
+    alert(`Imported ${added} entries ✅`);
+    evt.target.value = "";
+  };
+
+  reader.readAsArrayBuffer(file);
+}
+// Export / Import / Backup
+
+// Reports
+function renderReports(){
+  const month=monthFilter.value;
+  let list=db.entries;
+  if(month) list=list.filter(e=>e.date.startsWith(month));
+  if(txFilter!=='all') list=list.filter(e=>e.type===txFilter);
+const catF = document.getElementById('categoryFilter')?.value || 'ALL';
+
+if(catF !== 'ALL'){
+  list = list.filter(e => e.cat === catF);
+}
+// Transactions
+entries.innerHTML = list.map(e => `
+  <div class="item">
+    <span>
+      ${e.date} · ${
+        (e.type === 'transfer' || e.cat === 'transfer')
+        ? `${e.fromBank || e.bank} → ${e.toBank || 'Unknown'}`
+        : `${e.bank} · ${e.cat}`
+      } <br/>
+      <span class="small">${e.desc || ''}</span>
+    </span>
+    <div>
+      <b class="${e.type === 'debit' ? 'red' : 'green'}">₹ ${e.amount}</b>
+      <button onclick="deleteEntryById(${e.id})">🗑️</button>
+    </div>
+  </div>
+`).join('');
+
+  // Category-wise Summary (Transfer exclude)
+const catMap = {};
+list.forEach(e=>{
+  if(e.type === 'transfer') return;   // ❌ transfer ko category me mat lo
+  if(!e.cat) return;
+
+  if(!catMap[e.cat]) catMap[e.cat] = { debit: 0, credit: 0 };
+
+  if(e.type === 'debit')  catMap[e.cat].debit  += e.amount;
+  if(e.type === 'credit') catMap[e.cat].credit += e.amount;
+});
+  categoryReport.innerHTML = Object.keys(catMap).map(cat=>{
+    const val = catMap[cat];
+    return `<div class="item">
+      <b>${cat}</b> - <span class="red">Expense: ₹${val.debit||0}</span>, <span class="green">Income: ₹${val.credit||0}</span>
+    </div>`;
+  }).join('');
+
+  // Bank-wise Summary (Table style, numbers right aligned)
+  const bankMap = {};
+
+  list.forEach(e=>{
+    if(e.bank && !bankMap[e.bank]){
+      bankMap[e.bank] = { debit: 0, credit: 0 };
+    }
+
+    if(e.type === 'transfer'){
+      bankMap[e.bank].debit += e.amount; // from = debit
+      if(e.toBank && !bankMap[e.toBank]){
+        bankMap[e.toBank] = { debit: 0, credit: 0 };
+      }
+      if(e.toBank){
+        bankMap[e.toBank].credit += e.amount; // to = credit
+      }
+    }
+    else if(e.type === 'debit'){
+      bankMap[e.bank].debit += e.amount;
+    }
+    else if(e.type === 'credit'){
+      bankMap[e.bank].credit += e.amount;
+    }
+  });
+
+  // Header row
+  let html = `
+    <div class="item" style="font-weight:700">
+      <span style="flex:2">Bank</span>
+      <span style="flex:1;text-align:right">Debit</span>
+      <span style="flex:1;text-align:right">Credit</span>
+      <span style="flex:1;text-align:right">Balance</span>
+    </div>
+  `;
+
+  // Data rows
+  Object.keys(bankMap).forEach(b=>{
+    const x = bankMap[b];
+    const balance = (x.credit || 0) - (x.debit || 0);
+
+    html += `
+      <div class="item">
+        <span style="flex:2"><b>${b}</b></span>
+        <span style="flex:1;text-align:right" class="red">₹${x.debit}</span>
+        <span style="flex:1;text-align:right" class="green">₹${x.credit}</span>
+        <span style="flex:1;text-align:right" class="${balance >= 0 ? 'green' : 'red'}">₹${balance}</span>
+      </div>
+    `;
+  });
+
+  bankReport.innerHTML = html;
+}
+
+// Initialize all
+function renderAll(){
+  renderSelects();
+  renderCategory(); // ⭐
+  renderCategoryFilter();   // ✅ ye missing tha
+  renderReports();
+  renderSettings();
+  syncBanksToNetWorth();   // ✅ yeh line add karo
+  syncCreditCardsToshort();   // ✅ auto update loan section
+}
+
+renderAll();
+</script>
+
+
+  <!-- Excel Import -->
+  <script>
+    function showImportFormat(){
+  const msg =
+`📥 Excel Import Format
+
+Columns must be EXACT:
+
+Date | Type | Amount | Bank | To Bank | Category | Description
+
+Rules:
+• Type: DEBIT / CREDIT / TRANSFER
+• Amount: Number only (no ₹, no comma)
+• To Bank: only for TRANSFER
+• First row must be header
+• File must be .xlsx
+
+Press OK to select file`;
+
+  if(confirm(msg)){
+    document.getElementById('importFile').click();
+  }
+}
+  </script>
+<!-- ==================================================
+                    My Finance Dashboard
+================================================== -->
+<script>
+document.getElementById("type")
+  .addEventListener("change", function(){
+
+    // show hide
+    catWrap.style.display =
+      this.value==='transfer'?'none':'block';
+
+    toBankWrap.style.display =
+      this.value==='transfer'?'block':'none';
+
+    // instant category refresh
+    renderCategory();
+});
+window.onload=function(){
+  loadData();
+};
+
+function formatIndianNumber(value){
+  let num=value.replace(/,/g,'');
+  if(num==="") return "";
+  return Number(num).toLocaleString("en-IN");
+}
+
+function getRawNumber(value){
+  return Number(value.replace(/,/g,''))||0;
+}
+
+function handleInput(e){
+
+  let value = e.target.value.replace(/[^0-9.]/g,'');
+
+  let parts = value.split('.');
+  if(parts.length > 2){
+    value = parts[0] + '.' + parts[1];
+  }
+
+  let num = value.replace(/,/g,'');
+
+    if(num === ""){
+    e.target.value = "";
+    calculate();
+    saveData();
+    return;
+  }
+
+  let formatted;
+
+  if(num.includes(".")){
+    let [intPart, decPart] = num.split(".");
+    formatted = Number(intPart).toLocaleString("en-IN") + "." + decPart;
+  }else{
+    formatted = Number(num).toLocaleString("en-IN");
+  }
+
+  e.target.value = formatted;
+  calculate();
+  saveData();
+}
+
+function deleteRow(button){
+  button.parentElement.remove();
+  calculate();
+  saveData();
+}
+
+function createRow(name,amount,className){
+  let div=document.createElement("div");
+  div.className="account-row";
+  div.innerHTML=`
+    <input type="text" value="${name}" placeholder="Name" oninput="saveData()">
+    <input type="text" value="${amount || ''}" placeholder="0" 
+      class="amount ${className}" 
+      inputmode="decimal"
+      oninput="handleInput(event)">
+    <button class="delete-btn" onclick="deleteRow(this)">🗑</button>
+  `;
+  return div;
+}
+
+function addBanks(name="",amount=""){
+  document.getElementById("bankList")
+    .appendChild(createRow(name,amount,"bankAmount"));
+  saveData();
+}
+
+function addFixed(name="",amount=""){
+  document.getElementById("fixedList")
+    .appendChild(createRow(name,amount,"fixedAmount"));
+  saveData();
+}
+function addshort(name="",amount=""){
+  document.getElementById("shortList")
+    .appendChild(createRow(name,amount,"shortAmount"));
+  saveData();
+}
+function addLoan(name="",amount=""){
+  document.getElementById("loanList")
+    .appendChild(createRow(name,amount,"loanAmount"));
+  saveData();
+}
+
+function calculate(){
+  let totalBank=0,totalLoan=0,totalFixed=0,totalshort=0;
+
+  document.querySelectorAll(".bankAmount")
+    .forEach(i=>totalBank+=getRawNumber(i.value));
+
+  document.querySelectorAll(".loanAmount")
+    .forEach(i=>totalLoan+=getRawNumber(i.value));
+
+  document.querySelectorAll(".shortAmount")
+    .forEach(i=>totalshort+=getRawNumber(i.value));
+
+  document.querySelectorAll(".fixedAmount")
+    .forEach(i=>totalFixed+=getRawNumber(i.value));
+
+  let net=(totalBank+totalFixed)-totalLoan-totalshort;
+
+  document.getElementById("totalBank")
+    .innerText="₹ "+totalBank.toLocaleString("en-IN");
+
+  document.getElementById("totalFixed")
+    .innerText="₹ "+totalFixed.toLocaleString("en-IN");
+
+  document.getElementById("totalshort")
+    .innerText="₹ "+totalshort.toLocaleString("en-IN");
+
+   document.getElementById("totalLoan")
+    .innerText="₹ "+totalLoan.toLocaleString("en-IN");
+
+  document.getElementById("netWorth").innerHTML=
+    net>=0
+      ? `<span class="green">₹ ${net.toLocaleString("en-IN")}</span>`
+      : `<span class="red">₹ ${net.toLocaleString("en-IN")}</span>`;
+}
+
+/* ===========================
+   AUTO SAVE SYSTEM
+=========================== */
+
+function saveData(){
+
+  let data = {
+    banks: [],
+    fixed: [],
+    short: [],
+    loans: []
+  };
+
+  document.querySelectorAll("#bankList .account-row")
+    .forEach(row=>{
+      let name=row.children[0].value;
+      let amount=row.children[1].value;
+      data.banks.push({name,amount});
+    });
+
+  document.querySelectorAll("#fixedList .account-row")
+    .forEach(row=>{
+      let name=row.children[0].value;
+      let amount=row.children[1].value;
+      data.fixed.push({name,amount});
+    });
+
+  document.querySelectorAll("#shortList .account-row")
+    .forEach(row=>{
+      let name=row.children[0].value;
+      let amount=row.children[1].value;
+      data.short.push({name,amount});
+    });
+
+  document.querySelectorAll("#loanList .account-row")
+    .forEach(row=>{
+      let name=row.children[0].value;
+      let amount=row.children[1].value;
+      data.loans.push({name,amount});
+    });
+
+  localStorage.setItem("financeData", JSON.stringify(data));
+}
+
+function loadData(){
+
+  let saved = localStorage.getItem("financeData");
+
+  if(!saved){
+    addBanks("SBI");
+    addBanks("HDFC");
+    addFixed("FD");
+    addFixed("MUTUAL FUND");
+    addLoan("Home Loan");
+    addLoan("MUDRA LOAN");
+    return;
+  }
+
+  let data = JSON.parse(saved);
+
+  data.banks.forEach(b=>addBanks(b.name,b.amount));
+  data.fixed.forEach(f=>addFixed(f.name,f.amount));
+  data.short.forEach(f=>addshort(f.name,f.amount));
+  data.loans.forEach(l=>addLoan(l.name,l.amount));
+
+  calculate();
+}
+
+</script>
+
+  <script>
+    // Category filter
+ function renderCategoryFilter(){
+  const sel = document.getElementById('categoryFilter');
+  if(!sel) return;
+
+  const allCats = [
+    ...db.cats.debit,
+    ...db.cats.credit
+  ];
+
+  sel.innerHTML = `<option value="ALL">All Categories</option>` +
+    allCats.map(c=>`<option value="${c}">${c}</option>`).join('');
+}
+    </script>
+  
+  <script>
+    // networth sync
+function syncBanksToNetWorth(){
+  const bankListEl = document.getElementById("bankList");
+  if(!bankListEl) return;
+
+  // Clear existing rows
+  bankListEl.innerHTML = "";
+
+  // Sync Expense Manager banks to Finance Dashboard
+  db.banks.forEach(b=>{
+    const amount = (b.balance || 0).toLocaleString("en-IN");
+    bankListEl.appendChild(
+      createRow(b.name, amount, "bankAmount")
+    );
+  });
+
+  calculate();   // Net worth recalc
+  saveData();    // Persist to localStorage
+}
+</script>
+
+  <script>
+/* ==================================================
+   MONTHLY SUMMARY DASHBOARD PATCH (NO CORE EDIT)
+==================================================*/
+
+(function(){
+
+function updateMonthlyDashboard(){
+
+  if(typeof db === "undefined") return;
+
+  const monthInput = document.getElementById("monthFilter");
+  const catFilter  = document.getElementById("categoryFilter");
+
+  if(!monthInput) return;
+
+  let list = [...db.entries];
+
+  /* ---- Month Filter ---- */
+  const month = monthInput.value;
+  if(month){
+    list = list.filter(e => e.date.startsWith(month));
+  }
+
+  /* ---- Type Filter ---- */
+  if(window.txFilter && window.txFilter !== "all"){
+    list = list.filter(e => e.type === window.txFilter);
+  }
+
+  /* ---- Category Filter ---- */
+  if(catFilter && catFilter.value !== "ALL"){
+    list = list.filter(e => e.cat === catFilter.value);
+  }
+
+  /* ---- Calculate ---- */
+  let income = 0;
+  let expense = 0;
+
+  list.forEach(e=>{
+    if(e.type === "credit") income += Number(e.amount);
+    if(e.type === "debit")  expense += Number(e.amount);
+  });
+
+  const saving = income - expense;
+
+  /* ---- Update UI ---- */
+  const set = (id,val)=>{
+    const el=document.getElementById(id);
+    if(el) el.innerText = val;
+  };
+
+  set("mIncome","₹ "+income.toLocaleString("en-IN"));
+  set("mExpense","₹ "+expense.toLocaleString("en-IN"));
+  set("mTxn",list.length);
+
+  const savEl=document.getElementById("mSaving");
+  if(savEl){
+    savEl.innerText="₹ "+saving.toLocaleString("en-IN");
+    savEl.className = saving>=0 ? "green":"red";
+  }
+}
+
+/* ===== AUTO HOOK SYSTEM ===== */
+
+const oldRenderReports = window.renderReports;
+
+window.renderReports = function(){
+  if(oldRenderReports) oldRenderReports();
+  updateMonthlyDashboard();
+};
+
+/* Initial load */
+setTimeout(updateMonthlyDashboard,500);
+
+})();
+</script>
+  <script>
+function downloadExcel(){
+
+  // Example data (apne app ka data yaha lagao)
+  const data = JSON.parse(localStorage.getItem("entries") || "[]");
+
+  if(data.length === 0){
+    alert("No data available");
+    return;
+  }
+
+  // Convert JSON → Sheet
+  const worksheet = XLSX.utils.json_to_sheet(data);
+
+  // Workbook create
+  const workbook = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(workbook, worksheet, "Expenses");
+
+  // File download
+  XLSX.writeFile(workbook, "Expense_Report.xlsx");
+}
+</script><script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+</body>
+</html>
